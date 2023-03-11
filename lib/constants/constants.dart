@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-// String uri = 'http://192.168.1.209:3000';
+String uri = 'http://192.168.1.207:5000/api/v1';
 
 class GlobalVariables {
   // COLORS

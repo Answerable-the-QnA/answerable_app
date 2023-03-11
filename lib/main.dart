@@ -1,3 +1,6 @@
+import 'package:answerable/screens/home_screen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
 import 'screens/authentication_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -69,6 +72,14 @@ class _MyAppState extends State<MyApp> {
           ),
         backgroundColor: Colors.white,
         screenFunction: () async {
+          SharedPreferences preferences = await SharedPreferences.getInstance();
+          String? token = preferences.getString('token');
+          if(token == null){
+            return const AuthenticationScreen();
+          }
+          else {
+            return const HomeScreen();
+          }
           // if (Provider.of<UserProvider>(
           //   context,
           //   listen: false,
@@ -85,7 +96,7 @@ class _MyAppState extends State<MyApp> {
           // } else {
           //   return const AuthenticationScreen();
           // }
-          return const AuthenticationScreen();
+
         },
       ),
     );

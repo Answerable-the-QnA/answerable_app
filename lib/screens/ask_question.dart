@@ -1,4 +1,5 @@
 import 'package:answerable/constants/constants.dart';
+import 'package:answerable/functionalities/authentication.dart';
 import 'package:flutter/material.dart';
 
 class AskQuestion extends StatefulWidget {
@@ -11,6 +12,7 @@ class AskQuestion extends StatefulWidget {
 
 class _AskQuestionState extends State<AskQuestion> {
   final TextEditingController questionController = TextEditingController();
+  final AuthenticationLogic _authenticationLogic =  AuthenticationLogic();
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -37,7 +39,9 @@ class _AskQuestionState extends State<AskQuestion> {
               ),
             ),
             IconButton(
-              onPressed: () {},
+              onPressed: () {
+                _authenticationLogic.logOut(context);
+              },
               icon: const Icon(Icons.power_settings_new_outlined),
               color: Colors.white,
             ),

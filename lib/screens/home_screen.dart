@@ -1,4 +1,5 @@
 import 'package:answerable/constants/kbtile.dart';
+import 'package:answerable/functionalities/authentication.dart';
 import 'package:answerable/screens/createkb.dart';
 import 'package:flutter/material.dart';
 import 'package:answerable/constants/constants.dart';
@@ -13,6 +14,7 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  final AuthenticationLogic _authenticationLogic = AuthenticationLogic();
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -36,7 +38,9 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
             IconButton(
-              onPressed: () {},
+              onPressed: () {
+                _authenticationLogic.logOut(context);
+              },
               icon: const Icon(Icons.power_settings_new_outlined),
               color: Colors.white,
             ),

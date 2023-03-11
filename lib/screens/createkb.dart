@@ -2,6 +2,7 @@ import 'package:answerable/constants/constants.dart';
 import 'package:answerable/constants/custom_button.dart';
 import 'package:answerable/constants/custom_textfield.dart';
 import 'package:answerable/constants/documenttile.dart';
+import 'package:answerable/functionalities/authentication.dart';
 import 'package:flutter/material.dart';
 import 'package:file_picker/file_picker.dart';
 import 'dart:io';
@@ -18,6 +19,7 @@ class _CreateKnowledgeBaseState extends State<CreateKnowledgeBase> {
   final TextEditingController kbNameController = TextEditingController();
   final TextEditingController descriptionController = TextEditingController();
   final TextEditingController fileNameController = TextEditingController();
+  final AuthenticationLogic _authenticationLogic = AuthenticationLogic();
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -44,7 +46,9 @@ class _CreateKnowledgeBaseState extends State<CreateKnowledgeBase> {
               ),
             ),
             IconButton(
-              onPressed: () {},
+              onPressed: () {
+                _authenticationLogic.logOut(context);
+              },
               icon: const Icon(Icons.power_settings_new_outlined),
               color: Colors.white,
             ),
