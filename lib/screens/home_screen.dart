@@ -1,6 +1,11 @@
-import 'package:answerable/constants/kbtile.dart';
+import 'package:answerable/constants/loader.dart';
 import 'package:answerable/functionalities/authentication.dart';
+import 'package:answerable/functionalities/edit_arguments.dart';
+import 'package:answerable/functionalities/knowledge_base.dart';
+import 'package:answerable/screens/ask_question.dart';
 import 'package:answerable/screens/createkb.dart';
+import 'package:answerable/screens/editkb.dart';
+import 'package:file_icon/file_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:answerable/constants/constants.dart';
 import 'package:dotted_border/dotted_border.dart';
@@ -15,6 +20,23 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   final AuthenticationLogic _authenticationLogic = AuthenticationLogic();
+  final KnowledgeBaseLogic _knowledgeBaseLogic = KnowledgeBaseLogic();
+
+  List? knowledgeBases;
+
+  void getKnowledgeBases() async {
+    knowledgeBases =
+        await _knowledgeBaseLogic.retrieveKnowledgeBases(context: context);
+    setState(() {});
+  }
+
+  @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+    getKnowledgeBases();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -54,8 +76,11 @@ class _HomeScreenState extends State<HomeScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               GestureDetector(
-                onTap: () {
-                  Navigator.pushNamed(context, CreateKnowledgeBase.id);
+                onTap: () async {
+                  bool? created = await Navigator.pushNamed<dynamic>(context, CreateKnowledgeBase.id);
+                  if (created != null) {
+                    getKnowledgeBases();
+                  }
                 },
                 child: DottedBorder(
                   borderType: BorderType.RRect,
@@ -72,7 +97,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: const <Widget>[
                         Icon(
-                          Icons.add,
+                          Icons.add_outlined,
                           size: 40,
                         ),
                         SizedBox(
@@ -99,13 +124,92 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(
                 height: 10,
               ),
-              Column(
-                children: const [
-                  KBTile(kbName: 'Knowledge Base 1',),
-                  KBTile(kbName: 'Knowledge Base 2',),
-                  KBTile(kbName: 'Knowledge Base 3',),
-                ],
-              ),
+              knowledgeBases == null
+                  ? const Loader()
+                  : ListView.builder(
+                      itemCount: knowledgeBases!.length,
+                      physics: const NeverScrollableScrollPhysics(),
+                      shrinkWrap: true,
+                      itemBuilder: (BuildContext context, int index) {
+                        return Card(
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(25.0),
+                          ),
+                          elevation: 10,
+                          child: Theme(
+                            data: ThemeData()
+                                .copyWith(dividerColor: Colors.transparent),
+                            child: ExpansionTile(
+                              leading: FileIcon(
+                                '.pdf',
+                                size: 36,
+                              ),
+                              title: Text(knowledgeBases![index]['title']),
+                              textColor: Colors.black,
+                              iconColor: Colors.black,
+                              children: [
+                                Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceAround,
+                                  children: [
+                                    IconButton(
+                                      onPressed: () {
+                                        Navigator.pushNamed(
+                                            context, AskQuestion.id);
+                                      },
+                                      icon: const Icon(
+                                          Icons.question_answer_outlined),
+                                    ),
+                                    IconButton(
+                                      onPressed: () async {
+                                        var knowledgeBase =
+                                            await _knowledgeBaseLogic
+                                                .getKnowledgeBaseById(
+                                                    context: context,
+                                                    kbId: knowledgeBases![index]
+                                                        ['_id']);
+                                        String kbId = knowledgeBase['_id'];
+                                        String kbName = knowledgeBase['title'];
+                                        String kbDescription =
+                                            knowledgeBase['description'];
+                                        List<Map<String, String>> documents =
+                                            [];
+                                        for (int i = 0;
+                                            i < knowledgeBase['content'].length;
+                                            i++) {
+                                          documents.add({
+                                            'id': knowledgeBase['content'][i]
+                                                ['_id'],
+                                            'fileName': knowledgeBase['content']
+                                                [i]['name'],
+                                          });
+                                        }
+                                        bool? edited =
+                                            await Navigator.pushNamed<dynamic>(
+                                                context, EditKnowledgeBase.id,
+                                                arguments: EditArguments(
+                                                    kbId,
+                                                    kbName,
+                                                    kbDescription,
+                                                    documents));
+                                        if (edited != null) {
+                                          getKnowledgeBases();
+                                        }
+                                      },
+                                      icon: const Icon(Icons.edit_outlined),
+                                    ),
+                                    IconButton(
+                                      onPressed: () {},
+                                      icon: const Icon(Icons.delete_outline),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
             ],
           ),
         ),

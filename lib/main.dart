@@ -3,7 +3,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'screens/authentication_screen.dart';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import 'package:animated_text_kit/animated_text_kit.dart';
 import 'package:animated_splash_screen/animated_splash_screen.dart';
 import 'routes.dart';
@@ -12,14 +11,6 @@ import 'package:page_transition/page_transition.dart';
 
 void main() {
   runApp(
-      // MultiProvider(
-      //   providers: [
-      //     ChangeNotifierProvider(
-      //       create: (context) => UserProvider(),
-      //     )
-      //   ],
-      //   child: const MyApp(),
-      // ),
       const MyApp());
 }
 
@@ -80,23 +71,6 @@ class _MyAppState extends State<MyApp> {
           else {
             return const HomeScreen();
           }
-          // if (Provider.of<UserProvider>(
-          //   context,
-          //   listen: false,
-          // ).user.token.isNotEmpty) {
-          //   if (Provider.of<UserProvider>(
-          //         context,
-          //         listen: false,
-          //       ).user.type ==
-          //       'user') {
-          //     return const BottomBar();
-          //   } else {
-          //     return const AdminScreen();
-          //   }
-          // } else {
-          //   return const AuthenticationScreen();
-          // }
-
         },
       ),
     );

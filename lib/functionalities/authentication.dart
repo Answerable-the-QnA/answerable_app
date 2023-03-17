@@ -4,7 +4,6 @@ import 'package:answerable/constants/constants.dart';
 import 'package:answerable/constants/custom_snackbar.dart';
 import 'package:answerable/screens/home_screen.dart';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:http/http.dart' as http;
 
@@ -16,6 +15,7 @@ class AuthenticationLogic {
         required String email,
         required String password,
         required BuildContext context}) async {
+    final navigator = Navigator.of(context);
     try {
       var user = {
         'email': email,
@@ -35,8 +35,8 @@ class AuthenticationLogic {
         await preferences.setString(
             'token', jsonDecode(response.body)['token']);
         await preferences.setString('userId', jsonDecode(response.body)['id']);
-        Navigator.pushNamedAndRemoveUntil(
-            context, HomeScreen.id, (route) => false);
+
+        navigator.pushNamedAndRemoveUntil(HomeScreen.id, (route) => false);
       }
     } catch (e) {
       showSnackbar(
@@ -51,6 +51,7 @@ class AuthenticationLogic {
         required String email,
         required String password,
         required BuildContext context}) async {
+    final navigator = Navigator.of(context);
     try {
       http.Response response = await http.post(
         Uri.parse('$uri/users/login'),
@@ -68,8 +69,7 @@ class AuthenticationLogic {
         await preferences.setString(
             'token', jsonDecode(response.body)['token']);
         await preferences.setString('userId', jsonDecode(response.body)['id']);
-        Navigator.pushNamedAndRemoveUntil(
-            context, HomeScreen.id, (route) => false);
+        navigator.pushNamedAndRemoveUntil(HomeScreen.id, (route) => false);
       }
     } catch (e) {
       showSnackbar(
@@ -80,12 +80,12 @@ class AuthenticationLogic {
   }
 
   void logOut(BuildContext context) async {
+    final navigator = Navigator.of(context);
     try {
       SharedPreferences sharedPreferences =
       await SharedPreferences.getInstance();
       await sharedPreferences.setString('x-auth-token', '');
-      Navigator.pushNamedAndRemoveUntil(
-        context,
+      navigator.pushNamedAndRemoveUntil(
         AuthenticationScreen.id,
             (route) => false,
       );

@@ -1,26 +1,58 @@
 import 'package:answerable/constants/constants.dart';
 import 'package:answerable/constants/custom_button.dart';
+import 'package:answerable/constants/custom_snackbar.dart';
 import 'package:answerable/constants/custom_textfield.dart';
 import 'package:answerable/constants/documenttile.dart';
+import 'package:answerable/constants/loader.dart';
 import 'package:answerable/functionalities/authentication.dart';
+import 'package:answerable/functionalities/edit_arguments.dart';
+import 'package:answerable/functionalities/knowledge_base.dart';
 import 'package:flutter/material.dart';
 import 'package:file_picker/file_picker.dart';
 import 'dart:io';
 
 class EditKnowledgeBase extends StatefulWidget {
   static const String id = '/editkb';
-  const EditKnowledgeBase({Key? key}) : super(key: key);
+  final EditArguments arguments;
+
+  const EditKnowledgeBase({
+    Key? key,
+    required this.arguments,
+  }) : super(key: key);
 
   @override
   State<EditKnowledgeBase> createState() => _EditKnowledgeBaseState();
 }
 
 class _EditKnowledgeBaseState extends State<EditKnowledgeBase> {
-  final _createFormKey = GlobalKey<FormState>();
-  final TextEditingController kbNameController = TextEditingController(text: 'Knowledge Base 1');
-  final TextEditingController descriptionController = TextEditingController(text: 'Description of Knowledge Base 1');
+  final _editFormKey = GlobalKey<FormState>();
+  late TextEditingController kbNameController =
+      TextEditingController(text: widget.arguments.kbName);
+  late TextEditingController descriptionController =
+      TextEditingController(text: widget.arguments.kbDescription);
   final TextEditingController fileNameController = TextEditingController();
   final AuthenticationLogic _authenticationLogic = AuthenticationLogic();
+  final KnowledgeBaseLogic _knowledgeBaseLogic = KnowledgeBaseLogic();
+
+  List<Map<String, String>> documents = [];
+  @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+    documents = widget.arguments.documents;
+  }
+
+  @override
+  void dispose() {
+    // TODO: implement dispose
+    super.dispose();
+    kbNameController.dispose();
+    descriptionController.dispose();
+    fileNameController.dispose();
+
+  }
+
+  bool loading = false;
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -63,7 +95,7 @@ class _EditKnowledgeBaseState extends State<EditKnowledgeBase> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Form(
-                key: _createFormKey,
+                key: _editFormKey,
                 child: Padding(
                   padding: const EdgeInsets.all(10.0),
                   child: Column(
@@ -100,43 +132,33 @@ class _EditKnowledgeBaseState extends State<EditKnowledgeBase> {
                       const SizedBox(
                         height: 20,
                       ),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          const SizedBox(
-                            width: 15,
-                          ),
-                          Expanded(
-                            child: CustomButton(
-                              text: 'Upload File',
-                              onPressed: () async {
-                                FilePickerResult? result =
-                                await FilePicker.platform.pickFiles(
-                                  type: FileType.custom,
-                                  allowedExtensions: ['pdf', 'doc'],
-                                );
-                                if (result != null) {
-                                  File file = File(result.files.single.path!);
-                                  print(file);
-                                } else {
-                                  print("No file selected");
-                                }
-                              },
-                            ),
-                          ),
-                          const SizedBox(
-                            width: 30,
-                          ),
-                          Expanded(
-                            child: CustomButton(
-                              text: 'Submit',
-                              onPressed: () {},
-                            ),
-                          ),
-                          const SizedBox(
-                            width: 15,
-                          ),
-                        ],
+                      CustomButton(
+                        text: 'Upload File',
+                        onPressed: () async {
+                          FilePickerResult? result =
+                              await FilePicker.platform.pickFiles(
+                            type: FileType.custom,
+                            allowedExtensions: ['pdf', 'doc'],
+                          );
+                          if (result != null) {
+                            File file = File(result.files.single.path!);
+                            setState(() {
+                              loading = true;
+                            });
+                            var docs = await _knowledgeBaseLogic.createDocument(
+                                fileName: fileNameController.text,
+                                filePath: file.path,
+                                context: context,
+                                documents: documents);
+                            setState(() {
+                              documents = docs;
+                              loading = false;
+                              fileNameController.clear();
+                            });
+                          } else {
+                            showSnackbar(context, 'No file selected!!!');
+                          }
+                        },
                       ),
                     ],
                   ),
@@ -155,13 +177,31 @@ class _EditKnowledgeBaseState extends State<EditKnowledgeBase> {
               const SizedBox(
                 height: 10,
               ),
-              ListView(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                children: [
-                  DocumentTile(fileName: 'abc.pdf'),
-                  DocumentTile(fileName: 'abcdefghijklmopqrtuvwxyz.pdf'),
-                ],
+              loading == true
+                  ? const Loader()
+                  : ListView.builder(
+                      itemCount: documents.length,
+                      physics: const NeverScrollableScrollPhysics(),
+                      shrinkWrap: true,
+                      itemBuilder: (BuildContext context, int index) {
+                        return DocumentTile(
+                          fileName: documents[index]['fileName']!,
+                        );
+                      }),
+              const SizedBox(
+                height: 20,
+              ),
+              CustomButton(
+                text: 'Submit',
+                onPressed: () {
+                  _knowledgeBaseLogic.editKnowledgeBaseById(
+                    kbId: widget.arguments.kbId,
+                    kbName: kbNameController.text,
+                    kbDescription: descriptionController.text,
+                    context: context,
+                    documents: documents,
+                  );
+                },
               ),
             ],
           ),

@@ -1,3 +1,4 @@
+import 'package:answerable/functionalities/edit_arguments.dart';
 import 'package:answerable/screens/ask_question.dart';
 import 'package:answerable/screens/createkb.dart';
 import 'package:answerable/screens/editkb.dart';
@@ -23,9 +24,12 @@ Route<dynamic> generateRoute(RouteSettings routeSettings) {
         builder: (_) => const CreateKnowledgeBase(),
       );
     case EditKnowledgeBase.id:
+      var arguments = routeSettings.arguments as EditArguments;
       return MaterialPageRoute(
         settings: routeSettings,
-        builder: (_) => const EditKnowledgeBase(),
+        builder: (_) => EditKnowledgeBase(
+          arguments: arguments,
+        ),
       );
     case AskQuestion.id:
       return MaterialPageRoute(
