@@ -51,7 +51,12 @@ class _HomeScreenState extends State<HomeScreen> {
           children: [
             Container(
               alignment: Alignment.topLeft,
-              child: const Text('Logo'),
+              child: Image.asset(
+                'assets/images/logo.png',
+                width: 100,
+                height: 50,
+                fit: BoxFit.cover,
+              ),
             ),
             const Text(
               'Answerable?',
