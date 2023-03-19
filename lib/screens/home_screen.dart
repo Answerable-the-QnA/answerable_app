@@ -2,6 +2,7 @@ import 'package:answerable/constants/loader.dart';
 import 'package:answerable/functionalities/authentication.dart';
 import 'package:answerable/functionalities/edit_arguments.dart';
 import 'package:answerable/functionalities/knowledge_base.dart';
+import 'package:answerable/functionalities/question_arguments.dart';
 import 'package:answerable/screens/ask_question.dart';
 import 'package:answerable/screens/createkb.dart';
 import 'package:answerable/screens/editkb.dart';
@@ -82,7 +83,8 @@ class _HomeScreenState extends State<HomeScreen> {
             children: [
               GestureDetector(
                 onTap: () async {
-                  bool? created = await Navigator.pushNamed<dynamic>(context, CreateKnowledgeBase.id);
+                  bool? created = await Navigator.pushNamed<dynamic>(
+                      context, CreateKnowledgeBase.id);
                   if (created != null) {
                     getKnowledgeBases();
                   }
@@ -146,7 +148,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 .copyWith(dividerColor: Colors.transparent),
                             child: ExpansionTile(
                               leading: FileIcon(
-                                '.pdf',
+                                '.txt',
                                 size: 36,
                               ),
                               title: Text(knowledgeBases![index]['title']),
@@ -160,7 +162,11 @@ class _HomeScreenState extends State<HomeScreen> {
                                     IconButton(
                                       onPressed: () {
                                         Navigator.pushNamed(
-                                            context, AskQuestion.id);
+                                            context, AskQuestion.id,
+                                            arguments: QuestionArguments(
+                                                knowledgeBases![index]['_id'],
+                                                knowledgeBases![index]
+                                                    ['title']));
                                       },
                                       icon: const Icon(
                                           Icons.question_answer_outlined),
@@ -204,7 +210,14 @@ class _HomeScreenState extends State<HomeScreen> {
                                       icon: const Icon(Icons.edit_outlined),
                                     ),
                                     IconButton(
-                                      onPressed: () {},
+                                      onPressed: () {
+                                        _knowledgeBaseLogic
+                                            .deleteKnowledgeBaseById(
+                                                kbId: knowledgeBases![index]
+                                                    ['_id'],
+                                                context: context);
+                                        getKnowledgeBases();
+                                      },
                                       icon: const Icon(Icons.delete_outline),
                                     ),
                                   ],

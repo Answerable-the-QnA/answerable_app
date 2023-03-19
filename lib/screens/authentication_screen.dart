@@ -55,149 +55,146 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
       resizeToAvoidBottomInset: false,
       backgroundColor: GlobalVariables.backgroundColor,
       appBar: AppBar(
-        title: const Text('Answerable?'),
+        title: const Text('Welcome to Answerable !!!'),
         centerTitle: true,
       ),
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(10.0),
-          child: Column(
-            children: [
-              const Padding(
-                padding: EdgeInsets.only(top: 50, bottom: 100),
-                child: Text(
-                  'Welcome to Answerable!!!',
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 22.0,
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.all(10.0),
+            child: Column(
+              children: [
+                SizedBox(
+                  height: 200,
+                  width: 200,
+                  child: Image.asset(
+                      'assets/images/appicon.png',
                   ),
-                  textAlign: TextAlign.center,
                 ),
-              ),
-              // TODO : Add Logo Widget
-              ListTile(
-                tileColor: _option == Option.register
-                    ? GlobalVariables.greyBackgroundColor
-                    : GlobalVariables.backgroundColor,
-                title: const Text(
-                  'Create an Account.',
-                  style: TextStyle(fontWeight: FontWeight.bold),
+                ListTile(
+                  tileColor: _option == Option.register
+                      ? GlobalVariables.greyBackgroundColor
+                      : GlobalVariables.backgroundColor,
+                  title: const Text(
+                    'Create an Account.',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  leading: Radio(
+                    activeColor: GlobalVariables.secondaryColor,
+                    value: Option.register,
+                    groupValue: _option,
+                    onChanged: (Option? value) {
+                      setState(() {
+                        _option = value!;
+                      });
+                    },
+                  ),
                 ),
-                leading: Radio(
-                  activeColor: GlobalVariables.secondaryColor,
-                  value: Option.register,
-                  groupValue: _option,
-                  onChanged: (Option? value) {
-                    setState(() {
-                      _option = value!;
-                    });
-                  },
-                ),
-              ),
-              if (_option == Option.register)
-                Container(
-                  color: GlobalVariables.greyBackgroundColor,
-                  padding: const EdgeInsets.all(10.0),
-                  child: Form(
-                    key: _registerFormKey,
-                    child: Column(
-                      children: [
-                        CustomTextField(
-                          controller: _nameController,
-                          hintText: 'Name',
-                        ),
-                        const SizedBox(
-                          height: 10,
-                        ),
-                        CustomTextField(
-                          controller: _emailController,
-                          hintText: 'Email',
-                        ),
-                        const SizedBox(
-                          height: 10,
-                        ),
-                        CustomTextField(
-                          controller: _passwordController,
-                          hintText: 'Password',
-                        ),
-                        const SizedBox(
-                          height: 10,
-                        ),
-                        CustomButton(
-                          text: 'Sign Up',
-                          onPressed: () {
-                            if(_registerFormKey.currentState!.validate()){
-                              signUp();
-                              // Navigator.pushNamedAndRemoveUntil(context, HomeScreen.id, (route) => false);
-                            }
-                          },
-                        ),
-                      ],
+                if (_option == Option.register)
+                  Container(
+                    color: GlobalVariables.greyBackgroundColor,
+                    padding: const EdgeInsets.all(10.0),
+                    child: Form(
+                      key: _registerFormKey,
+                      child: Column(
+                        children: [
+                          CustomTextField(
+                            controller: _nameController,
+                            hintText: 'Name',
+                          ),
+                          const SizedBox(
+                            height: 10,
+                          ),
+                          CustomTextField(
+                            controller: _emailController,
+                            hintText: 'Email',
+                          ),
+                          const SizedBox(
+                            height: 10,
+                          ),
+                          CustomTextField(
+                            controller: _passwordController,
+                            hintText: 'Password',
+                          ),
+                          const SizedBox(
+                            height: 10,
+                          ),
+                          CustomButton(
+                            text: 'Sign Up',
+                            onPressed: () {
+                              if(_registerFormKey.currentState!.validate()){
+                                signUp();
+                                // Navigator.pushNamedAndRemoveUntil(context, HomeScreen.id, (route) => false);
+                              }
+                            },
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                ),
-              ListTile(
-                tileColor: _option == Option.login
-                    ? GlobalVariables.greyBackgroundColor
-                    : GlobalVariables.backgroundColor,
-                title: const Text(
-                  'Have an Account, Sign In.',
-                  style: TextStyle(fontWeight: FontWeight.bold),
-                ),
-                leading: Radio(
-                  activeColor: GlobalVariables.secondaryColor,
-                  value: Option.login,
-                  groupValue: _option,
-                  onChanged: (Option? value) {
-                    setState(() {
-                      _option = value!;
-                    });
-                  },
-                ),
-              ),
-              if (_option == Option.login)
-                Container(
-                  color: GlobalVariables.greyBackgroundColor,
-                  padding: const EdgeInsets.all(10.0),
-                  child: Form(
-                    key: _loginFormKey,
-                    child: Column(
-                      children: [
-                        CustomTextField(
-                          controller: _nameController,
-                          hintText: 'Name',
-                        ),
-                        const SizedBox(
-                          height: 10,
-                        ),
-                        CustomTextField(
-                          controller: _emailController,
-                          hintText: 'Email',
-                        ),
-                        const SizedBox(
-                          height: 10,
-                        ),
-                        CustomTextField(
-                          controller: _passwordController,
-                          hintText: 'Password',
-                        ),
-                        const SizedBox(
-                          height: 10,
-                        ),
-                        CustomButton(
-                          text: 'Sign In',
-                          onPressed: () {
-                            if(_loginFormKey.currentState!.validate()){
-                              signIn();
-                              // Navigator.pushNamedAndRemoveUntil(context, HomeScreen.id, (route) => false);
-                            }
-                          },
-                        ),
-                      ],
-                    ),
+                ListTile(
+                  tileColor: _option == Option.login
+                      ? GlobalVariables.greyBackgroundColor
+                      : GlobalVariables.backgroundColor,
+                  title: const Text(
+                    'Have an Account, Sign In.',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  leading: Radio(
+                    activeColor: GlobalVariables.secondaryColor,
+                    value: Option.login,
+                    groupValue: _option,
+                    onChanged: (Option? value) {
+                      setState(() {
+                        _option = value!;
+                      });
+                    },
                   ),
                 ),
-            ],
+                if (_option == Option.login)
+                  Container(
+                    color: GlobalVariables.greyBackgroundColor,
+                    padding: const EdgeInsets.all(10.0),
+                    child: Form(
+                      key: _loginFormKey,
+                      child: Column(
+                        children: [
+                          CustomTextField(
+                            controller: _nameController,
+                            hintText: 'Name',
+                          ),
+                          const SizedBox(
+                            height: 10,
+                          ),
+                          CustomTextField(
+                            controller: _emailController,
+                            hintText: 'Email',
+                          ),
+                          const SizedBox(
+                            height: 10,
+                          ),
+                          CustomTextField(
+                            controller: _passwordController,
+                            hintText: 'Password',
+                          ),
+                          const SizedBox(
+                            height: 10,
+                          ),
+                          CustomButton(
+                            text: 'Sign In',
+                            onPressed: () {
+                              if(_loginFormKey.currentState!.validate()){
+                                signIn();
+                                // Navigator.pushNamedAndRemoveUntil(context, HomeScreen.id, (route) => false);
+                              }
+                            },
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+              ],
+            ),
           ),
         ),
       ),

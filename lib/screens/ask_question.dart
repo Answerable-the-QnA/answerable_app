@@ -1,10 +1,15 @@
 import 'package:answerable/constants/constants.dart';
+import 'package:answerable/constants/loader.dart';
 import 'package:answerable/functionalities/authentication.dart';
+import 'package:answerable/functionalities/knowledge_base.dart';
+import 'package:answerable/functionalities/question_arguments.dart';
 import 'package:flutter/material.dart';
 
 class AskQuestion extends StatefulWidget {
   static const String id = '/ask_question';
-  const AskQuestion({Key? key}) : super(key: key);
+  final QuestionArguments questionArguments;
+  const AskQuestion({Key? key, required this.questionArguments})
+      : super(key: key);
 
   @override
   State<AskQuestion> createState() => _AskQuestionState();
@@ -12,7 +17,12 @@ class AskQuestion extends StatefulWidget {
 
 class _AskQuestionState extends State<AskQuestion> {
   final TextEditingController questionController = TextEditingController();
-  final AuthenticationLogic _authenticationLogic =  AuthenticationLogic();
+  final AuthenticationLogic _authenticationLogic = AuthenticationLogic();
+  final KnowledgeBaseLogic _knowledgeBaseLogic = KnowledgeBaseLogic();
+  bool loading = false;
+
+  String? answer;
+  double? score;
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -67,17 +77,17 @@ class _AskQuestionState extends State<AskQuestion> {
                 height: 40,
               ),
               RichText(
-                text: const TextSpan(
+                text: TextSpan(
                   text: 'Knowledge Base: ',
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontSize: 22.0,
                     fontWeight: FontWeight.bold,
                     color: Colors.black,
                   ),
                   children: [
                     TextSpan(
-                      text: 'Knowledge Base 1',
-                      style: TextStyle(
+                      text: widget.questionArguments.kbName,
+                      style: const TextStyle(
                         fontSize: 22.0,
                         color: Colors.black54,
                       ),
@@ -100,7 +110,21 @@ class _AskQuestionState extends State<AskQuestion> {
                         Icons.send_outlined,
                         color: Colors.blueAccent,
                       ),
-                      onPressed: () {},
+                      onPressed: () async {
+                        setState(() {
+                          loading = true;
+                        });
+                        var result =
+                            await _knowledgeBaseLogic.queryKnowledgeBase(
+                                kbId: widget.questionArguments.kbId,
+                                question: questionController.text,
+                                context: context);
+                        setState(() {
+                          answer = result['answer'];
+                          score = result['score'];
+                          loading = false;
+                        });
+                      },
                     ),
                     hintText: 'Question',
                     border: const OutlineInputBorder(
@@ -119,29 +143,61 @@ class _AskQuestionState extends State<AskQuestion> {
               const SizedBox(
                 height: 40,
               ),
-              const Text(
-                'Answer',
-                style: TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(
-                height: 20,
-              ),
-              Card(
-                elevation: 10,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10.0),
-                ),
-                child: Container(
-                  padding: const EdgeInsets.all(20),
-                  child: const Text(
-                    'This is the answer of the query you posted and it is justified. The size of the box depends on the answer length. If the answer is big the container becomes big else small.',
-                    textAlign: TextAlign.justify,
-                  ),
-                ),
-              ),
+              loading == true
+                  ? const Loader()
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Answer',
+                          style: TextStyle(
+                            fontSize: 24,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(
+                          height: 20,
+                        ),
+                        if (answer != null)
+                          Card(
+                            elevation: 10,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10.0),
+                            ),
+                            child: Container(
+                              padding: const EdgeInsets.all(20),
+                              child: Text(
+                                answer!,
+                                textAlign: TextAlign.justify,
+                              ),
+                            ),
+                          ),
+                        const Text(
+                          'Score',
+                          style: TextStyle(
+                            fontSize: 24,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(
+                          height: 20,
+                        ),
+                        if (score != null)
+                          Card(
+                            elevation: 10,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10.0),
+                            ),
+                            child: Container(
+                              padding: const EdgeInsets.all(20),
+                              child: Text(
+                                score!.toString(),
+                                textAlign: TextAlign.justify,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
             ],
           ),
         ),

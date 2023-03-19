@@ -1,4 +1,5 @@
 import 'package:answerable/functionalities/edit_arguments.dart';
+import 'package:answerable/functionalities/question_arguments.dart';
 import 'package:answerable/screens/ask_question.dart';
 import 'package:answerable/screens/createkb.dart';
 import 'package:answerable/screens/editkb.dart';
@@ -32,9 +33,12 @@ Route<dynamic> generateRoute(RouteSettings routeSettings) {
         ),
       );
     case AskQuestion.id:
+      var arguments = routeSettings.arguments as QuestionArguments;
       return MaterialPageRoute(
         settings: routeSettings,
-        builder: (_) => const AskQuestion(),
+        builder: (_) => AskQuestion(
+          questionArguments: arguments,
+        ),
       );
     default:
       return MaterialPageRoute(

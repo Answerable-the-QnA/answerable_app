@@ -2,10 +2,10 @@ import 'package:answerable/constants/constants.dart';
 import 'package:answerable/constants/custom_button.dart';
 import 'package:answerable/constants/custom_snackbar.dart';
 import 'package:answerable/constants/custom_textfield.dart';
-import 'package:answerable/constants/documenttile.dart';
 import 'package:answerable/constants/loader.dart';
 import 'package:answerable/functionalities/authentication.dart';
 import 'package:answerable/functionalities/knowledge_base.dart';
+import 'package:file_icon/file_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:file_picker/file_picker.dart';
 import 'dart:io';
@@ -122,7 +122,7 @@ class _CreateKnowledgeBaseState extends State<CreateKnowledgeBase> {
                           FilePickerResult? result =
                               await FilePicker.platform.pickFiles(
                             type: FileType.custom,
-                            allowedExtensions: ['pdf', 'doc'],
+                            allowedExtensions: ['pdf', 'doc', 'txt'],
                           );
                           if (result != null) {
                             File file = File(result.files.single.path!);
@@ -161,6 +161,7 @@ class _CreateKnowledgeBaseState extends State<CreateKnowledgeBase> {
               const SizedBox(
                 height: 10,
               ),
+              // documents[index]['fileName']!
               loading == true
                   ? const Loader()
                   : ListView.builder(
@@ -168,10 +169,36 @@ class _CreateKnowledgeBaseState extends State<CreateKnowledgeBase> {
                       physics: const NeverScrollableScrollPhysics(),
                       shrinkWrap: true,
                       itemBuilder: (BuildContext context, int index) {
-                        return DocumentTile(
-                          fileName: documents[index]['fileName']!,
+                        return Card(
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(25.0),
+                          ),
+                          elevation: 10,
+                          child: ListTile(
+                            leading: FileIcon(
+                              documents[index]['fileName']!,
+                              size: 36,
+                            ),
+                            title: Text(
+                              documents[index]['fileName']!,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            textColor: Colors.black,
+                            trailing: IconButton(
+                              onPressed: () {
+                                setState(() {
+                                  documents.removeAt(index);
+                                });
+                              },
+                              icon: const Icon(
+                                Icons.delete_outline,
+                              ),
+                            ),
+                          ),
                         );
-                      }),
+                      },
+                    ),
               const SizedBox(
                 height: 20,
               ),
