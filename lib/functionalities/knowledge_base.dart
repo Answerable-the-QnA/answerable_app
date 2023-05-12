@@ -237,40 +237,35 @@ class KnowledgeBaseLogic {
         },
       );
       if (response.statusCode == 200) {
-        queryResult = await getAnswerFromQuery(jsonDecode(response.body)['id']);
+        String requestId = jsonDecode(response.body)['id'];
+        bool processed = false;
+        while(processed == false){
+          http.Response responseQuery = await http.get(
+            Uri.parse('$uri/requests/$requestId'),
+            headers: <String, String>{
+              'Content-Type': 'application/json; charset=UTF-8',
+              'Authorization': "Bearer ${token!}",
+            },
+          );
+          if (responseQuery.statusCode == 200) {
+            var result = jsonDecode(responseQuery.body);
+            if (result['status'] == 'processed') {
+              queryResult = {
+                'answer': result['data']['answer'],
+                'score': result['data']['score'],
+              };
+              print(queryResult);
+              processed = true;
+            }
+          }
+          Future.delayed(const Duration(milliseconds: 1000));
+        }
       }
     } catch (e) {
       showSnackbar(
         context,
         e.toString(),
       );
-    }
-    return queryResult;
-  }
-
-  Future<Map<String, dynamic>> getAnswerFromQuery(String requestId) async {
-    SharedPreferences preferences = await SharedPreferences.getInstance();
-    String? token = preferences.getString('token');
-    http.Response response = await http.get(
-      Uri.parse('$uri/requests/$requestId'),
-      headers: <String, String>{
-        'Content-Type': 'application/json; charset=UTF-8',
-        'Authorization': "Bearer ${token!}",
-      },
-    );
-    Map<String, dynamic> queryResult = {};
-    if (response.statusCode == 200) {
-      var result = jsonDecode(response.body);
-      if (result['status'] == 'processed') {
-        queryResult = {
-          'answer': result['data']['answer'],
-          'score': result['data']['score'],
-        };
-      } else {
-        Future.delayed(const Duration(milliseconds: 1000), () {
-          getAnswerFromQuery(requestId);
-        });
-      }
     }
     return queryResult;
   }

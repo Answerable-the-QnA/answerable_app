@@ -119,6 +119,7 @@ class _AskQuestionState extends State<AskQuestion> {
                                 kbId: widget.questionArguments.kbId,
                                 question: questionController.text,
                                 context: context);
+                        print('Hi' + result.toString());
                         setState(() {
                           answer = result['answer'];
                           score = result['score'];
@@ -168,30 +169,6 @@ class _AskQuestionState extends State<AskQuestion> {
                               padding: const EdgeInsets.all(20),
                               child: Text(
                                 answer!,
-                                textAlign: TextAlign.justify,
-                              ),
-                            ),
-                          ),
-                        const Text(
-                          'Score',
-                          style: TextStyle(
-                            fontSize: 24,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        const SizedBox(
-                          height: 20,
-                        ),
-                        if (score != null)
-                          Card(
-                            elevation: 10,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(10.0),
-                            ),
-                            child: Container(
-                              padding: const EdgeInsets.all(20),
-                              child: Text(
-                                score!.toString(),
                                 textAlign: TextAlign.justify,
                               ),
                             ),
